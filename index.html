@@ -1,0 +1,2936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Loless 69</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+}
+
+h1 {
+    margin: 5px 0;
+    font-size: 32px;
+}
+
+#info {
+    color: #aaa;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+#board {
+    display: grid;
+    grid-template-columns: repeat(8, min(11vw, 70px));
+    grid-template-rows: repeat(8, min(11vw, 70px));
+    border: 4px solid #29c518;
+    box-shadow: 0 0 25px rgba(41,197,24,.35);
+}
+
+.cell {
+    width: min(11vw, 70px);
+    height: min(11vw, 70px);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: clamp(12px, 3vw, 24px);
+    font-weight: bold;
+
+    cursor: pointer;
+    user-select: none;
+
+    position: relative;
+}
+
+.whiteSquare {
+    background: #eee;
+    color: #111;
+}
+
+.greenSquare {
+    background: #29c518;
+    color: white;
+}
+
+.cell:hover {
+    filter: brightness(1.15);
+}
+
+.selected {
+    outline: 4px solid yellow;
+    outline-offset: -4px;
+}
+
+.possible {
+    box-shadow: inset 0 0 0 5px rgba(255,255,0,.55);
+}
+
+.capture {
+    box-shadow: inset 0 0 0 5px red;
+}
+
+.lastMove {
+    box-shadow: inset 0 0 0 4px orange;
+}
+
+#status {
+    margin-top: 14px;
+    min-height: 25px;
+    font-weight: bold;
+    text-align: center;
+}
+
+button {
+    margin-top: 12px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #29c518;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+#rules {
+    max-width: 560px;
+    margin-top: 18px;
+    color: #aaa;
+    text-align: center;
+    font-size: 13px;
+}
+
+
+    /* Added: account + recording UI */
+    #accountArea {
+        margin: 10px 0 14px;
+        text-align: center;
+    }
+
+    #accountArea button {
+        margin: 4px;
+        font-size: 14px;
+        padding: 8px 14px;
+    }
+
+    #accountInfo {
+        color: #aaa;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+
+    /* Added: bot UI */
+    #botArea {
+        width: min(560px, 95vw);
+        margin-top: 18px;
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 12px;
+        text-align: center;
+    }
+
+    #botArea h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+    }
+
+    #botStatus {
+        color: #aaa;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    #smartnessTitle {
+        margin: 14px 0 8px;
+        font-size: 15px;
+        font-weight: bold;
+    }
+
+    #botSmartnessValue {
+        color: #9cff8f;
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    #smartnessBar {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        width: 100%;
+    }
+
+    .smartnessButton {
+        margin: 0;
+        padding: 8px 3px;
+        border-radius: 6px;
+        background: #333;
+        color: #ddd;
+        font-size: 11px;
+        line-height: 1.15;
+        min-height: 48px;
+    }
+
+    .smartnessButton:hover {
+        background: #444;
+    }
+
+    .smartnessButton.active {
+        background: #29c518;
+        color: white;
+        box-shadow: 0 0 0 2px rgba(41,197,24,.3);
+    }
+
+    #playerSmartness {
+        margin-top: 10px;
+        color: #aaa;
+        font-size: 13px;
+    }
+
+    #playerSmartness strong {
+        color: white;
+    }
+
+    @media (max-width: 620px) {
+        #smartnessBar {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    #recording {
+        width: min(560px, 95vw);
+        margin-top: 18px;
+        background: #1a1a1a;
+        border: 1px solid #333;
+        border-radius: 10px;
+        padding: 12px;
+    }
+
+    #recording h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+    }
+
+    #moveList {
+        max-height: 220px;
+        overflow-y: auto;
+        background: #0b0b0b;
+        border-radius: 8px;
+        padding: 8px;
+        text-align: left;
+        font-family: monospace;
+        font-size: 13px;
+    }
+
+    .moveEntry {
+        padding: 4px 6px;
+        border-bottom: 1px solid #222;
+    }
+
+    .moveEntry:last-child {
+        border-bottom: 0;
+    }
+
+    .modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.78);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        padding: 20px;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    .modalCard {
+        width: min(360px, 92vw);
+        background: #1d1d1d;
+        border: 1px solid #333;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 0 30px rgba(0,0,0,.6);
+        text-align: left;
+    }
+
+    .modalCard h2 {
+        margin-top: 0;
+    }
+
+    .modalCard input {
+        width: 100%;
+        margin: 7px 0;
+        padding: 10px;
+        border: 0;
+        border-radius: 7px;
+        background: #333;
+        color: white;
+        font-size: 15px;
+    }
+
+    .modalCard .modalMessage {
+        min-height: 18px;
+        color: #aaa;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+
+
+    /* Added: actual online multiplayer */
+    #multiplayerArea {
+        width: min(560px, 94vw);
+        margin-top: 18px;
+        padding: 18px;
+        background: #181818;
+        border: 1px solid #2b2b2b;
+        border-radius: 12px;
+        text-align: center;
+    }
+
+    #multiplayerArea h2 {
+        margin: 0 0 10px;
+    }
+
+    #multiplayerControls {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    #roomCodeInput {
+        width: 150px;
+        padding: 10px;
+        border: 1px solid #444;
+        border-radius: 8px;
+        background: #222;
+        color: white;
+        text-transform: uppercase;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    #multiplayerStatus {
+        margin-top: 10px;
+        color: #9cff8f;
+        min-height: 20px;
+    }
+
+    #roomCodeDisplay {
+        margin-top: 8px;
+        font-size: 22px;
+        font-weight: bold;
+        letter-spacing: 4px;
+    }
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<h1>Loless 69 😂</h1>
+
+<div id="info">
+    Chess rules + Loless pieces
+</div>
+
+    <!-- Added: account controls -->
+    <div id="accountArea">
+        <button type="button" onclick="openSignup()">Sign Up</button>
+        <button type="button" onclick="openLogin()">Log In</button>
+        <button type="button" onclick="logout()">Log Out</button>
+        <div id="accountInfo">Not signed in</div>
+    </div>
+
+
+<div id="board"></div>
+
+<div id="status"></div>
+
+<button onclick="resetGame()">Reset Game</button>
+
+
+    <!-- Added: bot area -->
+    <div id="botArea">
+        <h2>🤖 Bot</h2>
+        <button type="button" onclick="toggleBot()" id="botButton">Play vs Bot</button>
+        <div id="botStatus">Bot is off. You are playing with the normal Loless turn system.</div>
+
+        <div id="smartnessTitle">🧠 Bot's Loless 69 Smartness</div>
+        <div id="botSmartnessValue">1200 — Pro</div>
+        <div id="smartnessBar">
+            <button type="button" class="smartnessButton" data-tier="0" onclick="setBotSmartness(0)">BRO<br>is DUMB<br>100</button>
+            <button type="button" class="smartnessButton" data-tier="1" onclick="setBotSmartness(1)">Below<br>normal<br>220</button>
+            <button type="button" class="smartnessButton" data-tier="2" onclick="setBotSmartness(2)">Normal<br>600</button>
+            <button type="button" class="smartnessButton" data-tier="3" onclick="setBotSmartness(3)">Pro<br>1200</button>
+            <button type="button" class="smartnessButton" data-tier="4" onclick="setBotSmartness(4)">Extreme<br>Pro<br>1600</button>
+            <button type="button" class="smartnessButton" data-tier="5" onclick="setBotSmartness(5)">Almost<br>Grandmaster<br>1750</button>
+            <button type="button" class="smartnessButton" data-tier="6" onclick="setBotSmartness(6)">Grandmaster<br>1900</button>
+        </div>
+        <div id="playerSmartness">Your Loless 69 Smartness: <strong>1000 — Normal</strong></div>
+    </div>
+
+    <!-- Added: actual multiplayer -->
+    <div id="multiplayerArea">
+        <h2>🌐 Multiplayer</h2>
+        <div id="multiplayerControls">
+            <button type="button" onclick="createMultiplayerRoom()">Create Room</button>
+            <input id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" autocomplete="off">
+            <button type="button" onclick="joinMultiplayerRoom()">Join Room</button>
+            <button type="button" onclick="leaveMultiplayerRoom()">Leave Room</button>
+        </div>
+        <div id="roomCodeDisplay"></div>
+        <div id="multiplayerStatus">Not in a multiplayer room.</div>
+        <div class="smallText">Create a room and send the 6-letter code to your friend.</div>
+    </div>
+
+
+    <!-- Added: recording -->
+    <div id="recording">
+        <h2>🎥 Recording / Move History</h2>
+        <div id="moveList">No moves yet.</div>
+    </div>
+
+
+<div id="rules">
+    White moves first. Capture the enemy king to win.
+    <br>
+    Normal chess pieces use normal chess movement.
+    <br>
+    L pieces use the Loless movement rule:
+    1 square forward OR 1 square to the right.
+</div>
+
+
+
+    <!-- Added: sign up / log in -->
+    <div id="signupModal" class="modal">
+        <div class="modalCard">
+            <h2>📝 Sign Up</h2>
+            <input id="signupUsername" type="text" maxlength="20" placeholder="Username">
+            <input id="signupPassword" type="password" maxlength="50" placeholder="Password">
+            <button type="button" onclick="signup()">Create Account</button>
+            <button type="button" onclick="closeModals()">Cancel</button>
+            <div id="signupMessage" class="modalMessage"></div>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="modalCard">
+            <h2>🔐 Log In</h2>
+            <input id="loginUsername" type="text" maxlength="20" placeholder="Username">
+            <input id="loginPassword" type="password" maxlength="50" placeholder="Password">
+            <button type="button" onclick="login()">Log In</button>
+            <button type="button" onclick="closeModals()">Cancel</button>
+            <div id="loginMessage" class="modalMessage"></div>
+        </div>
+    </div>
+
+<script>
+
+const board = document.getElementById("board");
+const statusText = document.getElementById("status");
+
+
+/* =========================================================
+   PIECES
+========================================================= */
+
+/*
+    type:
+    R  = rook
+    N  = knight
+    B  = bishop
+    Q  = queen
+    K  = king
+    P  = pawn
+    L  = Loless piece
+
+    color:
+    w = white
+    b = black
+*/
+
+const startingBoard = [
+    {type:"R",color:"b"},
+    {type:"N",color:"b"},
+    {type:"B",color:"b"},
+    {type:"Q",color:"b"},
+    {type:"K",color:"b"},
+    {type:"B",color:"b"},
+    {type:"N",color:"b"},
+    {type:"R",color:"b"},
+
+    {type:"P",color:"b"},
+    {type:"P",color:"b"},
+    {type:"P",color:"b"},
+    {type:"P",color:"b"},
+    {type:"P",color:"b"},
+    {type:"P",color:"b"},
+    {type:"P",color:"b"},
+    {type:"P",color:"b"},
+
+    {type:"L",color:"b"},
+    {type:"L",color:"b"},
+    {type:"L",color:"b"},
+    {type:"L",color:"b"},
+    {type:"L",color:"b"},
+    {type:"L",color:"b"},
+    {type:"L",color:"b"},
+    {type:"L",color:"b"},
+
+    null,null,null,null,null,null,null,null,
+    null,null,null,null,null,null,null,null,
+
+    {type:"L",color:"w"},
+    {type:"L",color:"w"},
+    {type:"L",color:"w"},
+    {type:"L",color:"w"},
+    {type:"L",color:"w"},
+    {type:"L",color:"w"},
+    {type:"L",color:"w"},
+    {type:"L",color:"w"},
+
+    {type:"P",color:"w"},
+    {type:"P",color:"w"},
+    {type:"P",color:"w"},
+    {type:"P",color:"w"},
+    {type:"P",color:"w"},
+    {type:"P",color:"w"},
+    {type:"P",color:"w"},
+    {type:"P",color:"w"},
+
+    {type:"R",color:"w"},
+    {type:"N",color:"w"},
+    {type:"B",color:"w"},
+    {type:"Q",color:"w"},
+    {type:"K",color:"w"},
+    {type:"B",color:"w"},
+    {type:"N",color:"w"},
+    {type:"R",color:"w"}
+];
+
+let pieces = cloneBoard();
+
+let turn = "w";
+let selected = null;
+let possibleMoves = [];
+let lastMoveFrom = null;
+let lastMoveTo = null;
+let gameOver = false;
+
+/* =========================================================
+   ADDED: RECORDING + ACCOUNT SYSTEM
+   ========================================================= */
+
+let moveHistory = [];
+
+let botEnabled = false;
+let botThinking = false;
+let botGameResultRecorded = false;
+
+const BOT_SMARTNESS_LEVELS = [
+    { name: "BRO is DUMB", rating: 100, randomness: 0.98, lookahead: 0, shortlist: 1 },
+    { name: "Below normal", rating: 220, randomness: 0.74, lookahead: 0, shortlist: 2 },
+    { name: "Normal", rating: 600, randomness: 0.42, lookahead: 0, shortlist: 4 },
+    { name: "Pro", rating: 1200, randomness: 0.22, lookahead: 1, shortlist: 8 },
+    { name: "Extreme Pro", rating: 1600, randomness: 0.10, lookahead: 1, shortlist: 12 },
+    { name: "Almost grandmaster", rating: 1750, randomness: 0.04, lookahead: 2, shortlist: 14 },
+    { name: "Grandmaster", rating: 1900, randomness: 0.01, lookahead: 2, shortlist: 18 }
+];
+
+let botSmartnessTier = Number(localStorage.getItem("loless69_bot_tier") || 3);
+if (!Number.isInteger(botSmartnessTier) || botSmartnessTier < 0 || botSmartnessTier >= BOT_SMARTNESS_LEVELS.length) {
+    botSmartnessTier = 3;
+}
+
+let playerSmartness = 1000;
+
+let castling = {
+    wK: true,
+    wQ: true,
+    bK: true,
+    bQ: true
+};
+
+let enPassantTarget = null;
+
+
+/* =========================================================
+   CLONE BOARD
+========================================================= */
+
+function cloneBoard() {
+    return startingBoard.map(piece => {
+        if (!piece) return null;
+        return {
+            type: piece.type,
+            color: piece.color
+        };
+    });
+}
+
+
+/* =========================================================
+   DISPLAY PIECES
+========================================================= */
+
+function pieceText(piece) {
+
+    if (!piece) return "";
+
+    const white = {
+        K: "♔",
+        Q: "♕",
+        R: "♖",
+        B: "♗",
+        N: "♘",
+        P: "♙",
+        L: "L6N"
+    };
+
+    const black = {
+        K: "♚",
+        Q: "♛",
+        R: "♜",
+        B: "♝",
+        N: "♞",
+        P: "♟",
+        L: "L69"
+    };
+
+    return piece.color === "w"
+        ? white[piece.type]
+        : black[piece.type];
+}
+
+
+/* =========================================================
+   COORDINATES
+========================================================= */
+
+function rowOf(index) {
+    return Math.floor(index / 8);
+}
+
+function colOf(index) {
+    return index % 8;
+}
+
+function indexOf(row, col) {
+    if (row < 0 || row > 7 || col < 0 || col > 7) {
+        return -1;
+    }
+
+    return row * 8 + col;
+}
+
+
+/* =========================================================
+   BOARD DRAW
+========================================================= */
+
+function drawBoard() {
+
+    board.innerHTML = "";
+
+    for (let i = 0; i < 64; i++) {
+
+        const cell = document.createElement("div");
+
+        cell.className = "cell";
+
+        const row = rowOf(i);
+        const col = colOf(i);
+
+        if ((row + col) % 2 === 0) {
+            cell.classList.add("whiteSquare");
+        } else {
+            cell.classList.add("greenSquare");
+        }
+
+        if (i === selected) {
+            cell.classList.add("selected");
+        }
+
+        if (possibleMoves.includes(i)) {
+
+            if (pieces[i]) {
+                cell.classList.add("capture");
+            } else {
+                cell.classList.add("possible");
+            }
+        }
+
+        if (
+            i === lastMoveFrom ||
+            i === lastMoveTo
+        ) {
+            cell.classList.add("lastMove");
+        }
+
+        cell.textContent = pieceText(pieces[i]);
+
+        cell.addEventListener("click", () => {
+            handleClick(i);
+        });
+
+        board.appendChild(cell);
+    }
+}
+
+
+/* =========================================================
+   CLICK HANDLER
+========================================================= */
+
+function handleClick(index) {
+
+    if (gameOver || botThinking) return;
+
+    const piece = pieces[index];
+
+    if (selected === null) {
+
+        if (!piece) return;
+
+        if (piece.color !== turn) {
+
+            statusText.textContent =
+                "It's " +
+                (turn === "w" ? "WHITE" : "BLACK") +
+                "'s turn!";
+
+            return;
+        }
+
+        selected = index;
+
+        possibleMoves =
+            getLegalMoves(index, pieces);
+
+        statusText.textContent =
+            "Selected " +
+            pieceText(piece);
+
+        drawBoard();
+
+        return;
+    }
+
+
+    /* Clicking another own piece changes selection */
+
+    if (
+        piece &&
+        piece.color === turn
+    ) {
+
+        selected = index;
+
+        possibleMoves =
+            getLegalMoves(index, pieces);
+
+        statusText.textContent =
+            "Selected " +
+            pieceText(piece);
+
+        drawBoard();
+
+        return;
+    }
+
+
+    /* Illegal move */
+
+    if (!possibleMoves.includes(index)) {
+
+        statusText.textContent =
+            "Illegal move!";
+
+        return;
+    }
+
+
+    makeMove(selected, index);
+}
+
+
+/* =========================================================
+   MAKE MOVE
+========================================================= */
+
+function makeMove(from, to) {
+
+    const movingPiece = pieces[from];
+    const capturedPiece = pieces[to];
+
+    if (!movingPiece) return;
+
+    if (multiplayerActive && movingPiece.color !== multiplayerRole) {
+        statusText.textContent = "You can only move your own color in this room!";
+        return;
+    }
+
+    const oldRow = rowOf(from);
+    const newRow = rowOf(to);
+
+    const oldCol = colOf(from);
+    const newCol = colOf(to);
+
+    /* Added: record the move without changing the original move logic */
+    recordMove(
+        from,
+        to,
+        movingPiece,
+        capturedPiece
+    );
+
+
+    /* En passant */
+
+    if (
+        movingPiece.type === "P" &&
+        to === enPassantTarget &&
+        !capturedPiece
+    ) {
+
+        const capturedPawnIndex =
+            movingPiece.color === "w"
+                ? to + 8
+                : to - 8;
+
+        pieces[capturedPawnIndex] = null;
+    }
+
+
+    /* Castling */
+
+    if (
+        movingPiece.type === "K" &&
+        Math.abs(newCol - oldCol) === 2
+    ) {
+
+        if (newCol === 6) {
+
+            const rookFrom =
+                indexOf(oldRow, 7);
+
+            const rookTo =
+                indexOf(oldRow, 5);
+
+            pieces[rookTo] = pieces[rookFrom];
+            pieces[rookFrom] = null;
+
+        } else if (newCol === 2) {
+
+            const rookFrom =
+                indexOf(oldRow, 0);
+
+            const rookTo =
+                indexOf(oldRow, 3);
+
+            pieces[rookTo] = pieces[rookFrom];
+            pieces[rookFrom] = null;
+        }
+    }
+
+
+    pieces[to] = pieces[from];
+    pieces[from] = null;
+
+
+    /* Pawn promotion */
+
+    if (
+        pieces[to].type === "P" &&
+        (newRow === 0 || newRow === 7)
+    ) {
+        pieces[to].type = "Q";
+    }
+
+
+    /* Update castling rights */
+
+    updateCastlingRights(
+        movingPiece,
+        from,
+        capturedPiece,
+        to
+    );
+
+
+    /* En passant target */
+
+    enPassantTarget = null;
+
+    if (
+        movingPiece.type === "P" &&
+        Math.abs(newRow - oldRow) === 2
+    ) {
+
+        enPassantTarget =
+            indexOf(
+                (newRow + oldRow) / 2,
+                oldCol
+            );
+    }
+
+
+    lastMoveFrom = from;
+    lastMoveTo = to;
+
+    selected = null;
+    possibleMoves = [];
+
+
+    /* Did somebody capture a king? */
+
+    if (
+        capturedPiece &&
+        capturedPiece.type === "K"
+    ) {
+
+        gameOver = true;
+
+        statusText.textContent =
+            (movingPiece.color === "w"
+                ? "WHITE WINS! 😂"
+                : "BLACK WINS! 😂");
+
+        drawBoard();
+
+        if (botEnabled && !botGameResultRecorded) {
+            changePlayerSmartness(
+                movingPiece.color === "w" ? "win" : "loss",
+                getBotProfile().rating
+            );
+        }
+
+        alert(
+            movingPiece.color === "w"
+                ? "WHITE WINS! BLACK LOSES! 😂"
+                : "BLACK WINS! WHITE LOSES! 😂"
+        );
+
+        updateBotUI();
+
+        if (multiplayerActive) {
+            handleMultiplayerMoveSync(movingPiece.color, true);
+        }
+
+        return;
+    }
+
+
+    /* Change turn */
+
+    turn =
+        turn === "w"
+            ? "b"
+            : "w";
+
+
+    updateStatus();
+
+    drawBoard();
+
+    if (multiplayerActive) {
+        handleMultiplayerMoveSync(movingPiece.color, false);
+    }
+
+    if (botEnabled && turn === "b" && !gameOver && !multiplayerActive) {
+        maybeBotMove();
+    }
+}
+
+
+/* =========================================================
+   CASTLING RIGHTS
+========================================================= */
+
+function updateCastlingRights(
+    movingPiece,
+    from,
+    capturedPiece,
+    to
+) {
+
+    if (movingPiece.type === "K") {
+
+        if (movingPiece.color === "w") {
+            castling.wK = false;
+            castling.wQ = false;
+        } else {
+            castling.bK = false;
+            castling.bQ = false;
+        }
+    }
+
+
+    if (movingPiece.type === "R") {
+
+        if (from === 63) castling.wK = false;
+        if (from === 56) castling.wQ = false;
+        if (from === 7) castling.bK = false;
+        if (from === 0) castling.bQ = false;
+    }
+
+
+    if (
+        capturedPiece &&
+        capturedPiece.type === "R"
+    ) {
+
+        if (to === 63) castling.wK = false;
+        if (to === 56) castling.wQ = false;
+        if (to === 7) castling.bK = false;
+        if (to === 0) castling.bQ = false;
+    }
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+function updateStatus() {
+
+    const colorName =
+        turn === "w"
+            ? "WHITE"
+            : "BLACK";
+
+    const kingIndex =
+        findKing(turn, pieces);
+
+    if (kingIndex === -1) {
+        statusText.textContent =
+            colorName + " has no king!";
+        return;
+    }
+
+    if (isSquareAttacked(
+        kingIndex,
+        turn === "w" ? "b" : "w",
+        pieces
+    )) {
+
+        if (
+            getAllLegalMoves(turn, pieces).length === 0
+        ) {
+
+            statusText.textContent =
+                colorName +
+                " is CHECKMATED!";
+
+        } else {
+
+            statusText.textContent =
+                colorName +
+                " IS IN CHECK!";
+        }
+
+        return;
+    }
+
+
+    if (
+        getAllLegalMoves(turn, pieces).length === 0
+    ) {
+
+        statusText.textContent =
+            "STALEMATE!";
+
+        return;
+    }
+
+
+    statusText.textContent =
+        colorName +
+        "'s turn";
+}
+
+
+/* =========================================================
+   LEGAL MOVES
+========================================================= */
+
+function getLegalMoves(index, boardState) {
+
+    const piece = boardState[index];
+
+    if (!piece) return [];
+
+    const pseudo =
+        getPseudoMoves(
+            index,
+            boardState,
+            true
+        );
+
+    const legal = [];
+
+    for (const target of pseudo) {
+
+        const testBoard =
+            cloneState(boardState);
+
+        makeTestMove(
+            testBoard,
+            index,
+            target
+        );
+
+        const kingIndex =
+            findKing(
+                piece.color,
+                testBoard
+            );
+
+        if (kingIndex === -1) {
+            continue;
+        }
+
+        if (
+            !isSquareAttacked(
+                kingIndex,
+                piece.color === "w" ? "b" : "w",
+                testBoard
+            )
+        ) {
+            legal.push(target);
+        }
+    }
+
+    return legal;
+}
+
+
+/* =========================================================
+   CLONE STATE
+========================================================= */
+
+function cloneState(state) {
+
+    return state.map(piece => {
+
+        if (!piece) return null;
+
+        return {
+            type: piece.type,
+            color: piece.color
+        };
+    });
+}
+
+
+/* =========================================================
+   TEST MOVE
+========================================================= */
+
+function makeTestMove(state, from, to) {
+
+    const piece = state[from];
+
+    /* En passant test */
+
+    if (
+        piece.type === "P" &&
+        to === enPassantTarget &&
+        !state[to]
+    ) {
+
+        const capturedPawn =
+            piece.color === "w"
+                ? to + 8
+                : to - 8;
+
+        state[capturedPawn] = null;
+    }
+
+
+    /* Castling test */
+
+    if (
+        piece.type === "K" &&
+        Math.abs(colOf(to) - colOf(from)) === 2
+    ) {
+
+        const row = rowOf(from);
+
+        if (colOf(to) === 6) {
+
+            state[indexOf(row,5)] =
+                state[indexOf(row,7)];
+
+            state[indexOf(row,7)] = null;
+
+        } else if (colOf(to) === 2) {
+
+            state[indexOf(row,3)] =
+                state[indexOf(row,0)];
+
+            state[indexOf(row,0)] = null;
+        }
+    }
+
+
+    state[to] = state[from];
+    state[from] = null;
+
+
+    /* Promotion */
+
+    if (
+        state[to] &&
+        state[to].type === "P" &&
+        (rowOf(to) === 0 || rowOf(to) === 7)
+    ) {
+        state[to].type = "Q";
+    }
+}
+
+
+/* =========================================================
+   PSEUDO MOVES
+========================================================= */
+
+function getPseudoMoves(
+    index,
+    state,
+    includeCastling
+) {
+
+    const piece = state[index];
+
+    if (!piece) return [];
+
+    const moves = [];
+
+    const row = rowOf(index);
+    const col = colOf(index);
+
+
+    function addSquare(r, c) {
+
+        const target =
+            indexOf(r, c);
+
+        if (target === -1) return false;
+
+        const targetPiece =
+            state[target];
+
+        /*
+            IMPORTANT:
+            A piece can NEVER capture
+            its own piece.
+        */
+
+        if (
+            targetPiece &&
+            targetPiece.color === piece.color
+        ) {
+            return false;
+        }
+
+        moves.push(target);
+
+        return !targetPiece;
+    }
+
+
+    /* =====================================================
+       PAWN
+    ===================================================== */
+
+    if (piece.type === "P") {
+
+        const direction =
+            piece.color === "w"
+                ? -1
+                : 1;
+
+        const startRow =
+            piece.color === "w"
+                ? 6
+                : 1;
+
+        const oneForward =
+            indexOf(
+                row + direction,
+                col
+            );
+
+        if (
+            oneForward !== -1 &&
+            !state[oneForward]
+        ) {
+
+            moves.push(oneForward);
+
+            const twoForward =
+                indexOf(
+                    row + direction * 2,
+                    col
+                );
+
+            if (
+                row === startRow &&
+                twoForward !== -1 &&
+                !state[twoForward]
+            ) {
+                moves.push(twoForward);
+            }
+        }
+
+
+        for (const dc of [-1,1]) {
+
+            const target =
+                indexOf(
+                    row + direction,
+                    col + dc
+                );
+
+            if (target === -1) continue;
+
+            if (
+                state[target] &&
+                state[target].color !== piece.color
+            ) {
+                moves.push(target);
+            }
+
+
+            /* En passant */
+
+            if (
+                target === enPassantTarget
+            ) {
+
+                moves.push(target);
+            }
+        }
+
+        return moves;
+    }
+
+
+    /* =====================================================
+       LOLess L PIECE
+    ===================================================== */
+
+    if (piece.type === "L") {
+
+        /*
+            LOLess:
+            1 square forward
+            OR
+            1 square right.
+
+            White forward = up.
+            Black forward = down.
+        */
+
+        const forward =
+            piece.color === "w"
+                ? row - 1
+                : row + 1;
+
+        addSquare(forward, col);
+
+        addSquare(row, col + 1);
+
+        return moves;
+    }
+
+
+    /* =====================================================
+       KNIGHT
+    ===================================================== */
+
+    if (piece.type === "N") {
+
+        const jumps = [
+            [-2,-1],
+            [-2,1],
+            [-1,-2],
+            [-1,2],
+            [1,-2],
+            [1,2],
+            [2,-1],
+            [2,1]
+        ];
+
+        for (const [dr,dc] of jumps) {
+            addSquare(
+                row + dr,
+                col + dc
+            );
+        }
+
+        return moves;
+    }
+
+
+    /* =====================================================
+       KING
+    ===================================================== */
+
+    if (piece.type === "K") {
+
+        for (let dr = -1; dr <= 1; dr++) {
+
+            for (let dc = -1; dc <= 1; dc++) {
+
+                if (dr === 0 && dc === 0) {
+                    continue;
+                }
+
+                addSquare(
+                    row + dr,
+                    col + dc
+                );
+            }
+        }
+
+
+        /*
+            Castling
+        */
+
+        if (includeCastling) {
+
+            if (
+                canCastleKingSide(
+                    piece.color,
+                    state
+                )
+            ) {
+
+                moves.push(
+                    indexOf(row, col + 2)
+                );
+            }
+
+
+            if (
+                canCastleQueenSide(
+                    piece.color,
+                    state
+                )
+            ) {
+
+                moves.push(
+                    indexOf(row, col - 2)
+                );
+            }
+        }
+
+        return moves;
+    }
+
+
+    /* =====================================================
+       ROOK / BISHOP / QUEEN
+    ===================================================== */
+
+    if (
+        piece.type === "R" ||
+        piece.type === "B" ||
+        piece.type === "Q"
+    ) {
+
+        const directions = [];
+
+
+        if (
+            piece.type === "R" ||
+            piece.type === "Q"
+        ) {
+
+            directions.push(
+                [-1,0],
+                [1,0],
+                [0,-1],
+                [0,1]
+            );
+        }
+
+
+        if (
+            piece.type === "B" ||
+            piece.type === "Q"
+        ) {
+
+            directions.push(
+                [-1,-1],
+                [-1,1],
+                [1,-1],
+                [1,1]
+            );
+        }
+
+
+        for (const [dr,dc] of directions) {
+
+            let r = row + dr;
+            let c = col + dc;
+
+            while (true) {
+
+                const target =
+                    indexOf(r,c);
+
+                if (target === -1) {
+                    break;
+                }
+
+                const targetPiece =
+                    state[target];
+
+                if (targetPiece) {
+
+                    /*
+                        Own piece = STOP.
+                        Enemy piece = capture then STOP.
+                    */
+
+                    if (
+                        targetPiece.color !== piece.color
+                    ) {
+                        moves.push(target);
+                    }
+
+                    break;
+                }
+
+                moves.push(target);
+
+                r += dr;
+                c += dc;
+            }
+        }
+
+        return moves;
+    }
+
+
+    return moves;
+}
+
+
+/* =========================================================
+   FIND KING
+========================================================= */
+
+function findKing(color, state) {
+
+    for (let i = 0; i < 64; i++) {
+
+        if (
+            state[i] &&
+            state[i].type === "K" &&
+            state[i].color === color
+        ) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+
+/* =========================================================
+   SQUARE ATTACKED
+========================================================= */
+
+function isSquareAttacked(
+    square,
+    attackingColor,
+    state
+) {
+
+    for (let i = 0; i < 64; i++) {
+
+        const piece = state[i];
+
+        if (
+            !piece ||
+            piece.color !== attackingColor
+        ) {
+            continue;
+        }
+
+
+        const row = rowOf(i);
+        const col = colOf(i);
+
+        const targetRow = rowOf(square);
+        const targetCol = colOf(square);
+
+
+        /* Pawn */
+
+        if (piece.type === "P") {
+
+            const direction =
+                piece.color === "w"
+                    ? -1
+                    : 1;
+
+            if (
+                targetRow === row + direction &&
+                Math.abs(targetCol - col) === 1
+            ) {
+                return true;
+            }
+
+            continue;
+        }
+
+
+        /* Loless L attacks its two possible destinations */
+
+        if (piece.type === "L") {
+
+            const forward =
+                piece.color === "w"
+                    ? row - 1
+                    : row + 1;
+
+            if (
+                (targetRow === forward &&
+                 targetCol === col) ||
+                (targetRow === row &&
+                 targetCol === col + 1)
+            ) {
+                return true;
+            }
+
+            continue;
+        }
+
+
+        /* Knight */
+
+        if (piece.type === "N") {
+
+            const dr =
+                Math.abs(targetRow - row);
+
+            const dc =
+                Math.abs(targetCol - col);
+
+            if (
+                (dr === 2 && dc === 1) ||
+                (dr === 1 && dc === 2)
+            ) {
+                return true;
+            }
+
+            continue;
+        }
+
+
+        /* King */
+
+        if (piece.type === "K") {
+
+            if (
+                Math.max(
+                    Math.abs(targetRow - row),
+                    Math.abs(targetCol - col)
+                ) === 1
+            ) {
+                return true;
+            }
+
+            continue;
+        }
+
+
+        /* Sliding pieces */
+
+        let directions = [];
+
+        if (
+            piece.type === "R" ||
+            piece.type === "Q"
+        ) {
+            directions.push(
+                [-1,0],
+                [1,0],
+                [0,-1],
+                [0,1]
+            );
+        }
+
+        if (
+            piece.type === "B" ||
+            piece.type === "Q"
+        ) {
+            directions.push(
+                [-1,-1],
+                [-1,1],
+                [1,-1],
+                [1,1]
+            );
+        }
+
+
+        for (const [dr,dc] of directions) {
+
+            let r = row + dr;
+            let c = col + dc;
+
+            while (true) {
+
+                const target =
+                    indexOf(r,c);
+
+                if (target === -1) {
+                    break;
+                }
+
+                if (target === square) {
+                    return true;
+                }
+
+                if (state[target]) {
+                    break;
+                }
+
+                r += dr;
+                c += dc;
+            }
+        }
+    }
+
+    return false;
+}
+
+
+/* =========================================================
+   CASTLING
+========================================================= */
+
+function canCastleKingSide(color, state) {
+
+    const row =
+        color === "w" ? 7 : 0;
+
+    const kingIndex =
+        indexOf(row,4);
+
+    const rookIndex =
+        indexOf(row,7);
+
+    const right =
+        color === "w"
+            ? castling.wK
+            : castling.bK;
+
+    if (!right) return false;
+
+    if (
+        !state[kingIndex] ||
+        state[kingIndex].type !== "K"
+    ) {
+        return false;
+    }
+
+    if (
+        !state[rookIndex] ||
+        state[rookIndex].type !== "R"
+    ) {
+        return false;
+    }
+
+    if (
+        state[indexOf(row,5)] ||
+        state[indexOf(row,6)]
+    ) {
+        return false;
+    }
+
+    const enemy =
+        color === "w" ? "b" : "w";
+
+    if (
+        isSquareAttacked(
+            kingIndex,
+            enemy,
+            state
+        )
+    ) {
+        return false;
+    }
+
+    if (
+        isSquareAttacked(
+            indexOf(row,5),
+            enemy,
+            state
+        )
+    ) {
+        return false;
+    }
+
+    if (
+        isSquareAttacked(
+            indexOf(row,6),
+            enemy,
+            state
+        )
+    ) {
+        return false;
+    }
+
+    return true;
+}
+
+
+function canCastleQueenSide(color, state) {
+
+    const row =
+        color === "w" ? 7 : 0;
+
+    const kingIndex =
+        indexOf(row,4);
+
+    const rookIndex =
+        indexOf(row,0);
+
+    const right =
+        color === "w"
+            ? castling.wQ
+            : castling.bQ;
+
+    if (!right) return false;
+
+    if (
+        !state[kingIndex] ||
+        state[kingIndex].type !== "K"
+    ) {
+        return false;
+    }
+
+    if (
+        !state[rookIndex] ||
+        state[rookIndex].type !== "R"
+    ) {
+        return false;
+    }
+
+    if (
+        state[indexOf(row,1)] ||
+        state[indexOf(row,2)] ||
+        state[indexOf(row,3)]
+    ) {
+        return false;
+    }
+
+    const enemy =
+        color === "w" ? "b" : "w";
+
+    if (
+        isSquareAttacked(
+            kingIndex,
+            enemy,
+            state
+        )
+    ) {
+        return false;
+    }
+
+    if (
+        isSquareAttacked(
+            indexOf(row,3),
+            enemy,
+            state
+        )
+    ) {
+        return false;
+    }
+
+    if (
+        isSquareAttacked(
+            indexOf(row,2),
+            enemy,
+            state
+        )
+    ) {
+        return false;
+    }
+
+    return true;
+}
+
+
+/* =========================================================
+   ALL LEGAL MOVES
+========================================================= */
+
+function getAllLegalMoves(color, state) {
+
+    const result = [];
+
+    for (let i = 0; i < 64; i++) {
+
+        if (
+            state[i] &&
+            state[i].color === color
+        ) {
+
+            const moves =
+                getLegalMoves(
+                    i,
+                    state
+                );
+
+            for (const move of moves) {
+
+                result.push({
+                    from: i,
+                    to: move
+                });
+            }
+        }
+    }
+
+    return result;
+}
+
+
+
+/* =========================================================
+   ADDED: RECORDING
+   ========================================================= */
+
+function recordMove(from, to, movingPiece, capturedPiece) {
+
+    const moveNumber = moveHistory.length + 1;
+
+    let entry =
+        moveNumber +
+        ". " +
+        (movingPiece.color === "w" ? "WHITE" : "BLACK") +
+        " " +
+        pieceText(movingPiece) +
+        " " +
+        coordForRecording(from) +
+        " → " +
+        coordForRecording(to);
+
+    if (capturedPiece) {
+        entry += " × " + pieceText(capturedPiece);
+    }
+
+    if (
+        movingPiece.type === "K" &&
+        Math.abs(colOf(to) - colOf(from)) === 2
+    ) {
+        entry += " (castling)";
+    }
+
+    moveHistory.push(entry);
+    renderRecording();
+}
+
+function coordForRecording(index) {
+    return String.fromCharCode(97 + colOf(index)) + (8 - rowOf(index));
+}
+
+function renderRecording() {
+
+    const list = document.getElementById("moveList");
+
+    if (!list) return;
+
+    if (moveHistory.length === 0) {
+        list.textContent = "No moves yet.";
+        return;
+    }
+
+    list.innerHTML = "";
+
+    moveHistory.forEach(moveText => {
+        const entry = document.createElement("div");
+        entry.className = "moveEntry";
+        entry.textContent = moveText;
+        list.appendChild(entry);
+    });
+
+    list.scrollTop = list.scrollHeight;
+}
+
+
+/* =========================================================
+   ADDED: SIGN UP / LOG IN / LOG OUT
+   ========================================================= */
+
+function getAccounts() {
+
+    try {
+        return JSON.parse(
+            localStorage.getItem("loless69_accounts") || "{}"
+        );
+    } catch (error) {
+        return {};
+    }
+}
+
+function signup() {
+
+    const username =
+        document.getElementById("signupUsername").value.trim();
+
+    const password =
+        document.getElementById("signupPassword").value;
+
+    const message =
+        document.getElementById("signupMessage");
+
+    if (!username || !password) {
+        message.textContent =
+            "Enter a username and password.";
+
+        return;
+    }
+
+    const accounts = getAccounts();
+
+    if (accounts[username]) {
+        message.textContent =
+            "That username already exists.";
+
+        return;
+    }
+
+    accounts[username] = {
+        password: password
+    };
+
+    localStorage.setItem(
+        "loless69_accounts",
+        JSON.stringify(accounts)
+    );
+
+    localStorage.setItem(
+        "loless69_user",
+        username
+    );
+
+    localStorage.setItem(
+        "loless69_smartness_" + username,
+        "1000"
+    );
+    loadPlayerSmartness();
+
+    message.textContent =
+        "Account created! 🎉";
+
+    updateAccountInfo();
+
+    setTimeout(closeModals, 500);
+}
+
+function login() {
+
+    const username =
+        document.getElementById("loginUsername").value.trim();
+
+    const password =
+        document.getElementById("loginPassword").value;
+
+    const message =
+        document.getElementById("loginMessage");
+
+    const accounts = getAccounts();
+
+    if (
+        !accounts[username] ||
+        accounts[username].password !== password
+    ) {
+        message.textContent =
+            "Wrong username or password.";
+
+        return;
+    }
+
+    localStorage.setItem(
+        "loless69_user",
+        username
+    );
+
+    loadPlayerSmartness();
+
+    message.textContent =
+        "Logged in! 😂";
+
+    updateAccountInfo();
+
+    setTimeout(closeModals, 500);
+}
+
+function logout() {
+
+    localStorage.removeItem(
+        "loless69_user"
+    );
+
+    loadPlayerSmartness();
+    updateAccountInfo();
+}
+
+function updateAccountInfo() {
+
+    const info =
+        document.getElementById("accountInfo");
+
+    const username =
+        localStorage.getItem("loless69_user");
+
+    if (username) {
+        info.textContent =
+            "Signed in as " + username + " 😂";
+    } else {
+        info.textContent =
+            "Not signed in";
+    }
+}
+
+function openSignup() {
+
+    closeModals();
+
+    document
+        .getElementById("signupModal")
+        .classList.add("show");
+}
+
+function openLogin() {
+
+    closeModals();
+
+    document
+        .getElementById("loginModal")
+        .classList.add("show");
+}
+
+function closeModals() {
+
+    document
+        .getElementById("signupModal")
+        .classList.remove("show");
+
+    document
+        .getElementById("loginModal")
+        .classList.remove("show");
+}
+
+document
+    .getElementById("signupPassword")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            signup();
+        }
+    });
+
+document
+    .getElementById("loginPassword")
+    .addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            login();
+        }
+    });
+
+
+/* =========================================================
+   ADDED: SMARTNESS + BOT
+========================================================= */
+
+function getCurrentUsername() {
+    return localStorage.getItem("loless69_user") || "guest";
+}
+
+function getSmartnessStorageKey() {
+    return "loless69_smartness_" + getCurrentUsername();
+}
+
+function smartnessTitle(rating) {
+    if (rating <= 120) return "BRO is DUMB";
+    if (rating <= 299) return "Below normal";
+    if (rating <= 900) return "Normal";
+    if (rating <= 1400) return "Pro";
+    if (rating <= 1699) return "Extreme Pro";
+    if (rating <= 1789) return "Almost grandmaster";
+    return "Grandmaster";
+}
+
+function loadPlayerSmartness() {
+    const saved = Number(localStorage.getItem(getSmartnessStorageKey()));
+    playerSmartness = Number.isFinite(saved) && saved > 0 ? Math.round(saved) : 1000;
+    updatePlayerSmartnessUI();
+}
+
+function savePlayerSmartness() {
+    localStorage.setItem(getSmartnessStorageKey(), String(playerSmartness));
+}
+
+function updatePlayerSmartnessUI() {
+    const el = document.getElementById("playerSmartness");
+    if (!el) return;
+    el.innerHTML = "Your Loless 69 Smartness: <strong>" + playerSmartness + " — " + smartnessTitle(playerSmartness) + "</strong>";
+}
+
+function getBotProfile() {
+    return BOT_SMARTNESS_LEVELS[botSmartnessTier];
+}
+
+function setBotSmartness(tier) {
+    if (tier < 0 || tier >= BOT_SMARTNESS_LEVELS.length) return;
+    botSmartnessTier = tier;
+    localStorage.setItem("loless69_bot_tier", String(tier));
+    updateBotSmartnessUI();
+    updateBotUI();
+}
+
+function updateBotSmartnessUI() {
+    const profile = getBotProfile();
+    const value = document.getElementById("botSmartnessValue");
+    if (value) {
+        value.textContent = profile.rating + " — " + profile.name;
+    }
+
+    document.querySelectorAll(".smartnessButton").forEach(button => {
+        button.classList.toggle("active", Number(button.dataset.tier) === botSmartnessTier);
+    });
+}
+
+const BOT_PIECE_VALUES = {
+    P: 100,
+    N: 320,
+    B: 330,
+    R: 500,
+    Q: 900,
+    K: 20000,
+    L: 275
+};
+
+function pieceValue(piece) {
+    return piece ? (BOT_PIECE_VALUES[piece.type] || 0) : 0;
+}
+
+function evaluateBoardFor(color, state) {
+    let score = 0;
+
+    for (let i = 0; i < 64; i++) {
+        const piece = state[i];
+        if (!piece) continue;
+        const value = pieceValue(piece);
+        score += piece.color === color ? value : -value;
+    }
+
+    const myKing = findKing(color, state);
+    const enemy = color === "w" ? "b" : "w";
+    const enemyKing = findKing(enemy, state);
+
+    if (enemyKing === -1) score += 1000000;
+    if (myKing === -1) score -= 1000000;
+
+    if (myKing !== -1 && isSquareAttacked(myKing, enemy, state)) score -= 180;
+    if (enemyKing !== -1 && isSquareAttacked(enemyKing, color, state)) score += 180;
+
+    return score;
+}
+
+function scoreImmediateBotMove(move, state) {
+    const moving = state[move.from];
+    const captured = state[move.to];
+    let score = 0;
+
+    if (captured) score += pieceValue(captured) * 3;
+    if (captured && captured.type === "K") score += 1000000;
+
+    const test = cloneState(state);
+    makeTestMove(test, move.from, move.to);
+
+    const enemyKing = findKing("w", test);
+    if (enemyKing !== -1 && isSquareAttacked(enemyKing, "b", test)) score += 180;
+
+    const destination = move.to;
+    if (isSquareAttacked(destination, "w", test)) {
+        score -= Math.round(pieceValue(moving) * 0.55);
+    } else {
+        score += 25;
+    }
+
+    const row = rowOf(destination);
+    const col = colOf(destination);
+    const centerDistance = Math.abs(row - 3.5) + Math.abs(col - 3.5);
+    score += Math.round((7 - centerDistance) * 4);
+
+    return score;
+}
+
+function chooseBestMoveFromCandidates(candidates, state, depth) {
+    if (candidates.length === 0) return null;
+
+    let bestScore = -Infinity;
+    let best = [];
+
+    for (const move of candidates) {
+        const test = cloneState(state);
+        const captured = test[move.to];
+        makeTestMove(test, move.from, move.to);
+
+        let score = evaluateBoardFor("b", test);
+        score += scoreImmediateBotMove(move, state);
+
+        if (captured && captured.type === "K") {
+            score += 1000000;
+        }
+
+        if (depth > 0) {
+            const replies = getAllLegalMoves("w", test);
+            if (replies.length) {
+                let worstReply = Infinity;
+                const replyLimit = Math.min(replies.length, 12);
+
+                const replyScored = replies
+                    .map(reply => ({
+                        move: reply,
+                        score: scoreImmediateBotMove(reply, test)
+                    }))
+                    .sort((a, b) => b.score - a.score)
+                    .slice(0, replyLimit);
+
+                for (const item of replyScored) {
+                    const replyBoard = cloneState(test);
+                    makeTestMove(replyBoard, item.move.from, item.move.to);
+                    let replyScore = evaluateBoardFor("b", replyBoard);
+
+                    if (depth > 1) {
+                        const botReplies = getAllLegalMoves("b", replyBoard);
+                        let bestReplyScore = -Infinity;
+                        for (const botReply of botReplies.slice(0, 12)) {
+                            const thirdBoard = cloneState(replyBoard);
+                            makeTestMove(thirdBoard, botReply.from, botReply.to);
+                            bestReplyScore = Math.max(bestReplyScore, evaluateBoardFor("b", thirdBoard));
+                        }
+                        if (bestReplyScore > -Infinity) {
+                            replyScore = (replyScore + bestReplyScore) / 2;
+                        }
+                    }
+
+                    worstReply = Math.min(worstReply, replyScore);
+                }
+
+                if (worstReply < Infinity) {
+                    score += worstReply * 0.45;
+                }
+            }
+        }
+
+        if (score > bestScore) {
+            bestScore = score;
+            best = [move];
+        } else if (score === bestScore) {
+            best.push(move);
+        }
+    }
+
+    return best[Math.floor(Math.random() * best.length)] || candidates[0];
+}
+
+function chooseBotMove(legalMoves) {
+    const profile = getBotProfile();
+    if (!legalMoves.length) return null;
+
+    // Lowest levels intentionally make chaotic/random decisions.
+    if (Math.random() < profile.randomness) {
+        if (profile.rating <= 299) {
+            return legalMoves[Math.floor(Math.random() * legalMoves.length)];
+        }
+    }
+
+    const scored = legalMoves
+        .map(move => ({
+            move,
+            score: scoreImmediateBotMove(move, pieces)
+        }))
+        .sort((a, b) => b.score - a.score);
+
+    let candidates = scored;
+
+    if (profile.rating <= 120) {
+        return legalMoves[Math.floor(Math.random() * legalMoves.length)];
+    }
+
+    if (profile.rating <= 299) {
+        candidates = Math.random() < 0.55 ? scored.slice(0, Math.min(3, scored.length)) : scored.slice(0, Math.min(8, scored.length));
+    } else if (profile.rating <= 900) {
+        candidates = scored.slice(0, Math.min(profile.shortlist, scored.length));
+    } else {
+        candidates = scored.slice(0, Math.min(profile.shortlist, scored.length));
+    }
+
+    const chosenPool = candidates.map(item => item.move);
+    const best = chooseBestMoveFromCandidates(chosenPool, pieces, profile.lookahead);
+
+    // A little randomness remains at the middle levels so they are not machine-perfect.
+    if (profile.randomness > 0.02 && Math.random() < profile.randomness) {
+        const randomIndex = Math.floor(Math.random() * chosenPool.length);
+        return chosenPool[randomIndex];
+    }
+
+    return best || chosenPool[0] || legalMoves[0];
+}
+
+function changePlayerSmartness(result, botRating) {
+    if (botGameResultRecorded) return;
+    botGameResultRecorded = true;
+
+    const expected = 1 / (1 + Math.pow(10, (botRating - playerSmartness) / 400));
+    const actual = result === "win" ? 1 : result === "loss" ? 0 : 0.5;
+    const k = 32;
+
+    playerSmartness = Math.max(1, Math.round(playerSmartness + k * (actual - expected)));
+    savePlayerSmartness();
+    updatePlayerSmartnessUI();
+}
+
+function updateBotUI() {
+
+    const button = document.getElementById("botButton");
+    const info = document.getElementById("botStatus");
+
+    if (!button || !info) return;
+
+    const profile = getBotProfile();
+
+    if (botEnabled) {
+        button.textContent = "Stop Bot";
+
+        if (botThinking) {
+            info.textContent = "🤖 Bot is thinking at " + profile.rating + " Smartness...";
+        } else if (gameOver) {
+            info.textContent = "Bot game over.";
+        } else {
+            info.textContent = "🤖 You are WHITE. The bot is BLACK — " + profile.rating + " Smartness (" + profile.name + ").";
+        }
+    } else {
+        button.textContent = "Play vs Bot";
+        info.textContent = "Bot is off. Pick a Smartness level, then press Play vs Bot.";
+    }
+
+    updateBotSmartnessUI();
+    updatePlayerSmartnessUI();
+}
+
+function toggleBot() {
+
+    if (multiplayerActive) {
+        updateBotUI();
+        statusText.textContent = "Leave multiplayer before playing the bot.";
+        return;
+    }
+
+    botEnabled = !botEnabled;
+    botThinking = false;
+
+    updateBotUI();
+
+    if (botEnabled && turn === "b" && !gameOver) {
+        maybeBotMove();
+    }
+}
+
+function maybeBotMove() {
+
+    if (!botEnabled || botThinking || gameOver || turn !== "b") return;
+
+    const legalMoves = getAllLegalMoves("b", pieces);
+
+    if (legalMoves.length === 0) {
+        updateStatus();
+        updateBotUI();
+        return;
+    }
+
+    botThinking = true;
+    updateBotUI();
+    statusText.textContent = "🤖 Bot is thinking...";
+
+    const profile = getBotProfile();
+    const thinkingTime = profile.rating >= 1750 ? 750 : profile.rating >= 1500 ? 600 : 450;
+
+    setTimeout(() => {
+
+        if (!botEnabled || gameOver || turn !== "b") {
+            botThinking = false;
+            updateBotUI();
+            return;
+        }
+
+        const chosen = chooseBotMove(legalMoves);
+
+        botThinking = false;
+
+        if (chosen) {
+            makeMove(chosen.from, chosen.to);
+        }
+
+        updateBotUI();
+    }, thinkingTime);
+}
+
+
+/* =========================================================
+   ADDED: ACTUAL SUPABASE MULTIPLAYER
+========================================================= */
+
+const SUPABASE_URL = "https://ffsvkjdzbzajazrtrzkp.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PCNKqYukSJ6UWMaQLr5j5Q_MahRqtn2";
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+
+let multiplayerActive = false;
+let multiplayerRole = null;
+let multiplayerRoomCode = null;
+let multiplayerChannel = null;
+let multiplayerPlayerId = localStorage.getItem("loless69_mp_player_id");
+let multiplayerApplyingRemote = false;
+
+if (!multiplayerPlayerId) {
+    multiplayerPlayerId = "player_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem("loless69_mp_player_id", multiplayerPlayerId);
+}
+
+function multiplayerUsername() {
+    return localStorage.getItem("loless69_user") || "Guest";
+}
+
+function randomRoomCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 6; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return code;
+}
+
+function serializeMultiplayerState() {
+    return {
+        pieces: pieces.map(piece => piece ? { type: piece.type, color: piece.color } : null),
+        moveHistory: [...moveHistory],
+        lastMoveFrom,
+        lastMoveTo,
+        gameOver,
+        castling: { ...castling },
+        enPassantTarget
+    };
+}
+
+function applyMultiplayerState(data) {
+    if (!data) return;
+
+    const savedPieces = Array.isArray(data.pieces) ? data.pieces : null;
+    if (!savedPieces || savedPieces.length !== 64) return;
+
+    multiplayerApplyingRemote = true;
+
+    pieces = savedPieces.map(piece => {
+        if (!piece) return null;
+        return { type: piece.type, color: piece.color };
+    });
+
+    moveHistory = Array.isArray(data.moveHistory) ? [...data.moveHistory] : [];
+    lastMoveFrom = Number.isInteger(data.lastMoveFrom) ? data.lastMoveFrom : null;
+    lastMoveTo = Number.isInteger(data.lastMoveTo) ? data.lastMoveTo : null;
+    gameOver = !!data.gameOver;
+
+    if (data.castling) {
+        castling = {
+            wK: !!data.castling.wK,
+            wQ: !!data.castling.wQ,
+            bK: !!data.castling.bK,
+            bQ: !!data.castling.bQ
+        };
+    }
+
+    enPassantTarget = Number.isInteger(data.enPassantTarget) ? data.enPassantTarget : null;
+    selected = null;
+    possibleMoves = [];
+
+    multiplayerApplyingRemote = false;
+}
+
+function multiplayerPlayerName(role) {
+    return role === "w" ? "WHITE" : "BLACK";
+}
+
+function updateMultiplayerUI(statusOverride) {
+    const statusEl = document.getElementById("multiplayerStatus");
+    const displayEl = document.getElementById("roomCodeDisplay");
+    if (!statusEl || !displayEl) return;
+
+    if (!multiplayerActive) {
+        displayEl.textContent = "";
+        statusEl.textContent = statusOverride || "Not in a multiplayer room.";
+        return;
+    }
+
+    displayEl.textContent = multiplayerRoomCode ? "ROOM: " + multiplayerRoomCode : "";
+
+    if (statusOverride) {
+        statusEl.textContent = statusOverride;
+        return;
+    }
+
+    statusEl.textContent =
+        "You are " + multiplayerPlayerName(multiplayerRole) +
+        " • " + (turn === multiplayerRole ? "Your turn" : "Opponent's turn");
+}
+
+async function subscribeToMultiplayerRoom(roomCode) {
+    if (multiplayerChannel) {
+        await supabaseClient.removeChannel(multiplayerChannel);
+        multiplayerChannel = null;
+    }
+
+    multiplayerChannel = supabaseClient
+        .channel("loless-room-" + roomCode)
+        .on(
+            "postgres_changes",
+            {
+                event: "UPDATE",
+                schema: "public",
+                table: "loless_games",
+                filter: "room_code=eq." + roomCode
+            },
+            payload => {
+                const row = payload.new;
+                if (!row || row.room_code !== multiplayerRoomCode) return;
+
+                if (row.white_player && row.black_player) {
+                    // Game has two players.
+                }
+
+                if (row.board) {
+                    applyMultiplayerState(row.board);
+                }
+
+                turn = row.turn || "w";
+                gameOver = row.status === "finished" || gameOver;
+                selected = null;
+                possibleMoves = [];
+                updateStatus();
+                drawBoard();
+                renderRecording();
+
+                if (row.status === "waiting") {
+                    updateMultiplayerUI("Waiting for your friend to join... Send them the room code.");
+                } else if (row.status === "finished") {
+                    updateMultiplayerUI("Game finished. Room: " + multiplayerRoomCode);
+                } else {
+                    updateMultiplayerUI();
+                }
+            }
+        )
+        .subscribe(status => {
+            if (status === "SUBSCRIBED") {
+                updateMultiplayerUI();
+            } else if (status === "CHANNEL_ERROR") {
+                updateMultiplayerUI("Multiplayer connection error. Check Supabase Realtime.");
+            }
+        });
+}
+
+async function publishMultiplayerState(status = "playing") {
+    if (!multiplayerActive || !multiplayerRoomCode || multiplayerApplyingRemote) return;
+
+    const state = serializeMultiplayerState();
+
+    const { error } = await supabaseClient
+        .from("loless_games")
+        .update({
+            board: state,
+            turn,
+            status
+        })
+        .eq("room_code", multiplayerRoomCode);
+
+    if (error) {
+        console.error(error);
+        updateMultiplayerUI("Could not sync the move: " + error.message);
+    }
+}
+
+async function createMultiplayerRoom() {
+    try {
+        if (multiplayerActive) {
+            await leaveMultiplayerRoom(false);
+        }
+
+        // Bot mode and multiplayer are separate modes.
+        if (botEnabled) {
+            botEnabled = false;
+            botThinking = false;
+            updateBotUI();
+        }
+
+        resetGame(false);
+
+        multiplayerRoomCode = randomRoomCode();
+        multiplayerRole = "w";
+        multiplayerActive = true;
+
+        const { error } = await supabaseClient
+            .from("loless_games")
+            .insert({
+                room_code: multiplayerRoomCode,
+                board: serializeMultiplayerState(),
+                turn: "w",
+                white_player: multiplayerPlayerId,
+                black_player: null,
+                status: "waiting"
+            });
+
+        if (error) {
+            multiplayerActive = false;
+            multiplayerRoomCode = null;
+            multiplayerRole = null;
+            console.error(error);
+            updateMultiplayerUI("Could not create room: " + error.message);
+            return;
+        }
+
+        document.getElementById("roomCodeInput").value = multiplayerRoomCode;
+        await subscribeToMultiplayerRoom(multiplayerRoomCode);
+        updateMultiplayerUI("Waiting for your friend to join... Send them the room code.");
+    } catch (error) {
+        console.error(error);
+        multiplayerActive = false;
+        multiplayerRoomCode = null;
+        multiplayerRole = null;
+        updateMultiplayerUI("Could not create the room.");
+    }
+}
+
+async function joinMultiplayerRoom() {
+    const input = document.getElementById("roomCodeInput");
+    const code = (input.value || "").trim().toUpperCase();
+
+    if (!/^[A-Z0-9]{6}$/.test(code)) {
+        updateMultiplayerUI("Enter the 6-letter room code.");
+        return;
+    }
+
+    try {
+        if (multiplayerActive) {
+            await leaveMultiplayerRoom(false);
+        }
+
+        if (botEnabled) {
+            botEnabled = false;
+            botThinking = false;
+            updateBotUI();
+        }
+
+        const { data: room, error: fetchError } = await supabaseClient
+            .from("loless_games")
+            .select("*")
+            .eq("room_code", code)
+            .maybeSingle();
+
+        if (fetchError) {
+            updateMultiplayerUI("Could not find the room: " + fetchError.message);
+            return;
+        }
+
+        if (!room) {
+            updateMultiplayerUI("That room does not exist.");
+            return;
+        }
+
+        if (room.black_player && room.black_player !== multiplayerPlayerId) {
+            updateMultiplayerUI("That room already has two players.");
+            return;
+        }
+
+        multiplayerRoomCode = code;
+        multiplayerRole = "b";
+        multiplayerActive = true;
+
+        if (room.board) applyMultiplayerState(room.board);
+        turn = room.turn || "w";
+        gameOver = room.status === "finished";
+
+        await subscribeToMultiplayerRoom(code);
+
+        const { error: joinError } = await supabaseClient
+            .from("loless_games")
+            .update({
+                black_player: multiplayerPlayerId,
+                status: "playing"
+            })
+            .eq("room_code", code)
+            .is("black_player", null);
+
+        if (joinError) {
+            multiplayerActive = false;
+            multiplayerRoomCode = null;
+            multiplayerRole = null;
+            console.error(joinError);
+            updateMultiplayerUI("Could not join the room: " + joinError.message);
+            return;
+        }
+
+        updateStatus();
+        drawBoard();
+        renderRecording();
+        updateMultiplayerUI();
+    } catch (error) {
+        console.error(error);
+        multiplayerActive = false;
+        multiplayerRoomCode = null;
+        multiplayerRole = null;
+        updateMultiplayerUI("Could not join the room.");
+    }
+}
+
+async function leaveMultiplayerRoom(showStatus = true) {
+    if (multiplayerChannel) {
+        await supabaseClient.removeChannel(multiplayerChannel);
+        multiplayerChannel = null;
+    }
+
+    multiplayerActive = false;
+    multiplayerRole = null;
+    multiplayerRoomCode = null;
+    multiplayerApplyingRemote = false;
+
+    if (showStatus) {
+        updateMultiplayerUI("Left multiplayer room.");
+    } else {
+        updateMultiplayerUI();
+    }
+}
+
+async function handleMultiplayerMoveSync(movingPieceColor, didCaptureKing) {
+    if (!multiplayerActive || multiplayerApplyingRemote) return;
+
+    const status = didCaptureKing ? "finished" : "playing";
+    await publishMultiplayerState(status);
+}
+
+function canLocalMultiplayerMove() {
+    if (!multiplayerActive) return true;
+
+    if (!multiplayerRole) return false;
+
+    if (turn !== multiplayerRole) {
+        statusText.textContent = "Wait for your opponent's move!";
+        return false;
+    }
+
+    return true;
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+function resetGame(allowMultiplayerPublish = true) {
+
+    botThinking = false;
+    botGameResultRecorded = false;
+    pieces = cloneBoard();
+
+    turn = "w";
+
+    selected = null;
+
+    possibleMoves = [];
+
+    lastMoveFrom = null;
+    lastMoveTo = null;
+
+    gameOver = false;
+
+    castling = {
+        wK: true,
+        wQ: true,
+        bK: true,
+        bQ: true
+    };
+
+    enPassantTarget = null;
+
+    moveHistory = [];
+    renderRecording();
+
+    statusText.textContent =
+        "WHITE's turn";
+
+    drawBoard();
+
+    if (multiplayerActive && allowMultiplayerPublish && multiplayerRole === "w") {
+        publishMultiplayerState("playing");
+    }
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+updateAccountInfo();
+loadPlayerSmartness();
+renderRecording();
+updateBotSmartnessUI();
+updateBotUI();
+updateMultiplayerUI();
+resetGame(false);
+
+</script>
+
+</body>
+</html>
